@@ -1,0 +1,62 @@
+---
+title: local-db-branching-env
+description: Instant, isolated, copy-on-write PostgreSQL branches on your local machine — the Neon developer experience, no cloud.
+template: splash
+hero:
+  tagline: Instant, isolated, copy-on-write PostgreSQL branches on your local machine — the Neon developer experience, with no cloud dependency.
+  actions:
+    - text: Get Started
+      link: /getting-started/
+      icon: right-arrow
+    - text: Architecture
+      link: /architecture/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## What it is
+
+A local, single-machine system that gives developers **instant, isolated,
+copy-on-write PostgreSQL branches** — the Neon developer experience — via an
+HTTP API and a `fenixbranch` CLI.
+
+The real Neon storage engine runs via docker-compose. A Bun/TypeScript control
+plane maps **projects → Neon tenants** and **branches → Neon timelines**, spawns
+one compute container per branch, and returns connection strings.
+
+## Why use it
+
+<CardGrid>
+	<Card title="Isolated branches per feature/PR/worktree" icon="git-branch">
+		Instant isolated DB branches per feature, PR, or worktree — no more
+		shared-staging contention.
+	</Card>
+	<Card title="Copy-on-write storage" icon="rocket">
+		Copy-on-write storage means branching is fast and space-cheap.
+	</Card>
+	<Card title="One-command local setup" icon="laptop">
+		One-command local setup, with no cloud dependency or cost.
+	</Card>
+</CardGrid>
+
+## Where to go next
+
+<CardGrid>
+	<Card title="Getting Started" icon="open-book">
+		Clone, run `./scripts/setup.sh`, and cut your first branch. See
+		[Getting Started](/getting-started/).
+	</Card>
+	<Card title="Architecture" icon="setting">
+		How the storage plane, compute plane, routing, and control plane fit
+		together. See [Architecture](/architecture/).
+	</Card>
+	<Card title="CLI Reference" icon="seti:powershell">
+		Every `fenixbranch` command with examples. See
+		[CLI Reference](/cli-reference/).
+	</Card>
+	<Card title="Troubleshooting" icon="warning">
+		Start with `fenixbranch doctor`. See
+		[Troubleshooting](/troubleshooting/).
+	</Card>
+</CardGrid>

@@ -1,0 +1,13 @@
+{
+  "name": "controlplane",
+  "type": "module",
+  "dependencies": {
+    "dockerode": "^4.0.2",
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/dockerode": "^3.3.31",
+    "bun-types": "latest"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "fenixbranch",
+  "private": true,
+  "workspaces": [
+    "controlplane",
+    "cli"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "api": "bun run controlplane/src/server.ts"
+  },
+  "license": "MIT"
+}

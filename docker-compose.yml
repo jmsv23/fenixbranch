@@ -1,0 +1,85 @@
+name: fenixbranch
+
+networks:
+  fenixbranch-net:
+    name: fenixbranch-net
+
+volumes:
+  pageserver-data: {}
+  safekeeper-data: {}
+
+services:
+  storage_broker:
+    image: neondatabase/neon:${NEON_IMAGE_TAG}
+    command: ["storage_broker", "--listen-addr=0.0.0.0:50051"]
+    networks: [fenixbranch-net]
+    restart: unless-stopped
+
+  pageserver:
+    image: neondatabase/neon:${NEON_IMAGE_TAG}
+    # Default entrypoint is `pageserver -D /data/.neon`; it reads pageserver.toml +
+    # identity.toml from the workdir. Seed those from the mounted config on each start
+    # (config is static; tenant/timeline data under /data/.neon persists on the volume).
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "mkdir -p /data/.neon && cp /config/pageserver.toml /config/identity.toml /data/.neon/ && exec pageserver -D /data/.neon"
+    depends_on: [storage_broker]
+    volumes:
+      - pageserver-data:/data
+      - ./neon/pageserver:/config:ro
+    ports:
+      - "127.0.0.1:9898:9898" # mgmt API (loopback only; used by doctor/debugging)
+    networks: [fenixbranch-net]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9898/v1/status || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  safekeeper:
+    image: neondatabase/neon:${NEON_IMAGE_TAG}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "safekeeper --listen-pg=safekeeper:5454 --listen-http=0.0.0.0:7676 --id=1 --broker-endpoint=http://storage_broker:50051 -D /data --remote-storage=\"{local_path='/data/safekeeper_remote'}\""
+    depends_on: [storage_broker]
+    volumes:
+      - safekeeper-data:/data
+    networks: [fenixbranch-net]
+    restart: unless-stopped
+
+  controlplane:
+    build:
+      context: .
+      dockerfile: controlplane/Dockerfile
+    env_file: [.env]
+    environment:
+      NEON_PAGESERVER_URL: http://pageserver:9898
+      NEON_NETWORK: fenixbranch-net
+      NEON_DB_PATH: /data/state.db
+      NEON_API_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:${NEON_API_PORT:-4000}:4000"
+    volumes:
+      - ./controlplane/data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      pageserver:
+        condition: service_healthy
+    networks: [fenixbranch-net]
+    restart: unless-stopped
+
+  traefik:
+    image: traefik:v3.1
+    command: ["--configFile=/traefik.yml"]
+    ports:
+      - "${NEON_PROXY_PORT:-5432}:5432"
+    volumes:
+      - ./traefik/traefik.yml:/traefik.yml:ro
+      - ./traefik/tls:/tls:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [fenixbranch-net]
+    depends_on: [pageserver, safekeeper]
+    restart: unless-stopped

@@ -1,0 +1,8 @@
+docs/superpowers
+node_modules/
+*.log
+.env
+controlplane/data/
+traefik/tls/
+docs-site/dist/
+docs-site/.astro/

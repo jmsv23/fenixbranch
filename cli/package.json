@@ -1,0 +1,15 @@
+{
+  "name": "cli",
+  "type": "module",
+  "bin": {
+    "fenixbranch": "src/fenixbranch.ts"
+  },
+  "dependencies": {
+    "dockerode": "^4.0.2"
+  },
+  "devDependencies": {
+    "@types/dockerode": "^3.3.31",
+    "bun-types": "latest"
+  },
+  "license": "MIT"
+}
