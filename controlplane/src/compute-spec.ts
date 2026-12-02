@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 // Builds the Neon compute `ComputeSpec` (the `spec` half of the ComputeConfig
 // that compute_ctl -c consumes). Field names/shape and the required settings
 // are per docs/neon-contracts.md and the reference compute config for the
@@ -7,10 +9,11 @@
 // connections (the published direct port and Traefik both arrive as non-loopback).
 // A fixed local dev password is therefore baked into the `postgres` role and the
 // emitted connection strings. This is a local, single-machine tool — not a secret.
-// compute_ctl treats `encrypted_password` as a plaintext value and lets Postgres
-// hash it (password_encryption=md5), so we pass the plaintext here.
+// compute_ctl writes `encrypted_password` as PASSWORD 'md5<value>', so it must be
+// the md5 hex of password + role name, without the "md5" prefix.
 export const LOCAL_ROLE = "postgres";
 export const LOCAL_PASSWORD = "postgres";
+const LOCAL_PASSWORD_MD5 = createHash("md5").update(LOCAL_PASSWORD + LOCAL_ROLE).digest("hex");
 
 export interface ComputeSpecInput {
   tenantId: string;
@@ -71,7 +74,7 @@ export function buildComputeSpec(p: ComputeSpecInput): Record<string, unknown> {
       cluster_id: name,
       name,
       state: null,
-      roles: [{ name: LOCAL_ROLE, encrypted_password: LOCAL_PASSWORD, options: null }],
+      roles: [{ name: LOCAL_ROLE, encrypted_password: LOCAL_PASSWORD_MD5, options: null }],
       databases: [],
       settings,
       postgresql_conf: null,
